@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilaPro - Login do Usuário</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --border: #e5e7eb;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7c3aed;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            display: block;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: var(--success);
+            border: 1px solid var(--success);
+            display: block;
+        }
+
+        .link-admin {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .link-admin a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link-admin a:hover {
+            text-decoration: underline;
+        }
+
+        .info-box {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            font-size: 0.85em;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>🎯 FilaPro</h1>
+                <p>Gerenciador de Fila - Usuário</p>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="mudarTab('login')">Entrar</button>
+                <button class="tab-btn" onclick="mudarTab('registrar')">Cadastro</button>
+            </div>
+
+            <!-- TAB: LOGIN -->
+            <div id="login" class="tab-content active">
+                <form onsubmit="realizarLogin(event)">
+                    <div class="form-group">
+                        <label for="login_email">Email ou Usuário</label>
+                        <input type="text" id="login_email" placeholder="seu.email@empresa.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login_password">Senha</label>
+                        <input type="password" id="login_password" placeholder="••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btn-login">Entrar</button>
+                </form>
+            </div>
+
+            <!-- TAB: REGISTRAR -->
+            <div id="registrar" class="tab-content">
+                <div class="info-box">
+                    <strong>Crie sua conta para entrar na fila</strong>
+                    Você poderá entrar na fila e rastrear seu histórico de uso.
+                </div>
+
+                <form onsubmit="realizarRegistro(event)">
+                    <div class="form-group">
+                        <label for="reg_username">Usuário</label>
+                        <input type="text" id="reg_username" placeholder="seu_usuario" required>
+                        <small>Único, apenas letras, números e _</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg_email">Email</label>
+                        <input type="email" id="reg_email" placeholder="seu.email@empresa.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg_password">Senha</label>
+                        <input type="password" id="reg_password" placeholder="••••••" required>
+                        <small>Mínimo 10 caracteres, com maiúscula, minúscula, número e símbolo</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg_password_confirm">Confirme a Senha</label>
+                        <input type="password" id="reg_password_confirm" placeholder="••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary" id="btn-registro">Criar Conta</button>
+                </form>
+            </div>
+
+            <!-- LINKS -->
+            <div class="link-admin">
+                <p>É administrador? <a href="login.html">Clique aqui</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js?v=20260511b"></script>
+    <script>
+        const API_URL = window.API_URL || '/api';
+
+        function mudarTab(aba) {
+            // Esconder tudo
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Mostrar selecionado
+            document.getElementById(aba).classList.add('active');
+            event.target.classList.add('active');
+
+            // Limpar alert
+            document.getElementById('alert').className = 'alert';
+        }
+
+        function mostraAlerta(mensagem, tipo = 'error') {
+            const el = document.getElementById('alert');
+            el.textContent = mensagem;
+            el.className = `alert ${tipo}`;
+        }
+
+        async function realizarLogin(e) {
+            e.preventDefault();
+
+            const email_ou_user = document.getElementById('login_email').value;
+            const password = document.getElementById('login_password').value;
+            const btn = document.getElementById('btn-login');
+
+            btn.disabled = true;
+            btn.textContent = 'Entrando...';
+
+            try {
+                // Endpoint /api/users/login foi removido. Use /api/auth/login com SSO integrado
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username: email_ou_user })
+                });
+
+                const dados = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('usuario', JSON.stringify(dados.usuario));
+
+                    mostraAlerta('✅ Login realizado! Redirecionando...', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'user_dashboard.html';
+                    }, 1000);
+                } else {
+                    mostraAlerta(`❌ ${dados.erro}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Entrar';
+                }
+            } catch (err) {
+                console.error(err);
+                mostraAlerta('❌ Erro ao conectar com servidor', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        }
+
+        async function realizarRegistro(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('reg_username').value;
+            const email = document.getElementById('reg_email').value;
+            const password = document.getElementById('reg_password').value;
+            const password_confirm = document.getElementById('reg_password_confirm').value;
+            const btn = document.getElementById('btn-registro');
+
+            // Validações
+            if (password !== password_confirm) {
+                mostraAlerta('❌ As senhas não conferem', 'error');
+                return;
+            }
+
+            const senhaForte =
+                password.length >= 10 &&
+                /[A-Z]/.test(password) &&
+                /[a-z]/.test(password) &&
+                /\d/.test(password) &&
+                /[^A-Za-z0-9]/.test(password);
+
+            if (!senhaForte) {
+                mostraAlerta('❌ Senha fraca. Use 10+ caracteres com maiúscula, minúscula, número e símbolo.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Criando...';
+
+            try {
+                const res = await fetch(`${API_URL}/users/registrar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const dados = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('usuario', JSON.stringify(dados.usuario));
+
+                    mostraAlerta('✅ Conta criada com sucesso! Redirecionando...', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'user_dashboard.html';
+                    }, 1000);
+                } else {
+                    mostraAlerta(`❌ ${dados.erro}`, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Criar Conta';
+                }
+            } catch (err) {
+                console.error(err);
+                mostraAlerta('❌ Erro ao criar conta', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Criar Conta';
+            }
+        }
+
+        // Verificar se já está autenticado
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch(`${API_URL}/users/me`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    window.location.href = 'user_dashboard.html';
+                }
+            } catch {
+                // Sem sessão ativa, permanece na tela de login
+            }
+        });
+    </script>
+</body>
+</html>

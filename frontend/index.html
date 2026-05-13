@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilaPro - Gerenciador de Fila</title>
+    <link rel="stylesheet" href="styles.css?v=20260512f">
+</head>
+<body>
+    <div id="alerta-container" class="alerta-container" aria-live="polite"></div>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🎯 FilaPro - Gerenciador de Fila</h1>
+                <p class="subtitle">Organize o compartilhamento do seu app de forma automática</p>
+                <div class="header-actions">
+                    <span id="usuario-logado" class="usuario-info">Carregando...</span>
+                    <button id="btn-ativar-som" class="btn-som" type="button">🔔 Ativar som</button>
+                    <button onclick="realizarLogout()" class="btn-logout">Sair</button>
+                </div>
+            </div>
+        </header>
+
+        <div id="notificacao-modal" class="notificacao-modal hidden">
+            <div class="notificacao-modal-conteudo">
+                <h3>🔔 Notificação</h3>
+                <p id="notificacao-modal-titulo" class="modal-titulo">Atualização da fila</p>
+                <p id="notificacao-modal-mensagem" class="modal-mensagem">Você recebeu uma nova notificação.</p>
+                <button id="notificacao-modal-fechar" class="btn-primary" type="button">Entendi</button>
+            </div>
+        </div>
+
+        <div id="confirmacao-primeiro-modal" class="notificacao-modal hidden">
+            <div class="notificacao-modal-conteudo">
+                <h3>🔔 Confirmação de Sessão</h3>
+                <p class="modal-titulo">Ainda está usando? Confirme para não perder sua vez.</p>
+                <p class="modal-mensagem">Esse aviso aparece a cada 20 minutos enquanto for sua vez de atendimento.</p>
+                <div class="modal-tempo-restante">
+                    <p>⏱️ Tempo para responder: <strong id="confirmacao-tempo-restante">03:00</strong></p>
+                </div>
+                <div class="modal-acoes">
+                    <button id="confirmacao-primeiro-sim" class="btn-primary" type="button">✅ Confirmar presença</button>
+                    <button id="confirmacao-primeiro-nao" class="btn-danger" type="button">❌ Não, encerrar sessão</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="seu-turno-modal" class="notificacao-modal hidden">
+            <div class="notificacao-modal-conteudo">
+                <h3>🎯 É sua vez!</h3>
+                <p class="modal-titulo">Você é o próximo a usar a aplicação!</p>
+                <p class="modal-mensagem">Você deseja usar a aplicação agora?</p>
+                <div class="modal-acoes">
+                    <button id="seu-turno-sim" class="btn-primary" type="button">✅ Sim, vou usar</button>
+                    <button id="seu-turno-nao" class="btn-danger" type="button">❌ Não, sair da fila</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU PRINCIPAL -->
+        <nav class="menu">
+            <button class="menu-btn active" onclick="mostrarAbas('fila')">📊 Fila Atual</button>
+            <button class="menu-btn" onclick="entrarNaFilaComLogin()">⚡ Entrar na Fila</button>
+            <button class="menu-btn" onclick="mostrarAbas('historico')">📋 Histórico</button>
+        </nav>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="content">
+
+            <!-- ABA 1: FILA ATUAL -->
+            <section id="fila" class="aba">
+                <div class="card">
+                    <h2>📊 Fila Atual</h2>
+                    <div class="fila-acoes">
+                        <button class="btn-refresh" onclick="atualizarFila()">🔄 Atualizar</button>
+                        <button id="btn-encerrar-sessao" class="btn-danger hidden" type="button">Ação da Fila</button>
+                    </div>
+                    
+                    <div id="fila-container" class="fila-container">
+                        <div class="loading">Carregando...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 2: HISTÓRICO -->
+            <section id="historico" class="aba hidden">
+                <div class="card">
+                    <h2>📋 Histórico de Uso</h2>
+                    
+                    <button class="btn-refresh" onclick="atualizarHistorico()">🔄 Atualizar</button>
+
+                    <div id="historico-container" class="historico-container">
+                        <div class="loading">Carregando...</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- RODAPÉ -->
+        <footer class="footer">
+            <p><a href="https://www.kyros.com.br/" target="_blank" rel="noopener noreferrer">Kyros Tecnologia</a> • © 2026 Todos os direitos reservados • Status: <span id="status-api">Conectando...</span></p>
+        </footer>
+    </div>
+
+    <script src="config.js?v=20260512d"></script>
+    <script src="authService.js?v=20260512e"></script>
+    <script src="authInterceptor.js?v=20260512d"></script>
+    <script src="script.js?v=20260512w"></script>
+</body>
+</html>

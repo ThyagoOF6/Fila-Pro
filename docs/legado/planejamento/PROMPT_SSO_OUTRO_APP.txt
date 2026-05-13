@@ -1,0 +1,193 @@
+Voce e um engenheiro senior e deve implementar autenticacao SSO + JWT neste projeto com paridade funcional maxima em relacao ao sistema de referencia.
+
+Instrucoes de execucao (obrigatorio)
+- Primeiro, analise a estrutura atual do projeto e proponha um plano curto em etapas.
+- Depois execute as etapas uma a uma, mostrando progresso.
+- Nao finalize sem rodar build e testes.
+- Se houver erro, corrija e rode novamente ate estabilizar.
+- Se faltar dependencia, instale e documente.
+- Nao simplifique o fluxo. Quero comportamento equivalente ao projeto de referencia.
+
+Stack e versoes alvo (use estas, salvo incompatibilidade explicita do projeto)
+- Backend: Java 17+, Spring Boot 3.x, Spring Security 6.x, Spring WebFlux (WebClient), Jackson, JUnit 5.
+- Frontend: React 18+, Axios, Context API.
+- JWT: validacao com algoritmo HS256 ou equivalente configuravel por chave compartilhada.
+
+Objetivo funcional
+- Criar login via SSO externo.
+- Receber username/password no backend.
+- Chamar endpoint de login do SSO.
+- Extrair JWT da resposta do SSO suportando formatos variados.
+- Validar JWT localmente no backend.
+- Proteger rotas privadas com filtro JWT stateless.
+- Manter apenas rotas publicas de autenticacao e health.
+- Integrar frontend com login, contexto de auth e persistencia de sessao.
+
+Contratos HTTP obrigatorios (backend)
+1) POST /api/auth/login
+- Request JSON:
+  {
+    "username": "string",
+    "password": "string",
+    "system": "string opcional"
+  }
+- Success 200 JSON:
+  {
+    "token": "jwt",
+    "user": {
+      "username": "string",
+      "name": "string",
+      "permissions": ["PERM_1", "PERM_2"]
+    }
+  }
+- Error 401/400/5xx JSON:
+  {
+    "message": "mensagem clara em portugues"
+  }
+
+2) GET /api/auth/validate
+- Header: Authorization: Bearer <token>
+- Success 200: { "valid": true }
+- Invalid 401: { "valid": false }
+
+3) GET /api/auth/user
+- Header: Authorization: Bearer <token>
+- Success 200: objeto user
+
+4) POST /api/auth/logout
+- Success 200: { "message": "Logout successful" }
+
+Estrutura minima esperada (backend)
+- src/main/java/.../controller/AuthController.java
+- src/main/java/.../service/AuthService.java
+- src/main/java/.../service/SsoService.java
+- src/main/java/.../security/JwtAuthenticationFilter.java
+- src/main/java/.../security/JwtTokenValidator.java
+- src/main/java/.../config/SecurityConfig.java
+- src/main/java/.../model/LoginRequest.java
+- src/main/java/.../model/LoginResponse.java
+- src/main/java/.../model/SsoResponse.java
+- src/main/java/.../model/UserInfo.java
+- src/main/java/.../exception/SsoException.java
+- src/main/java/.../exception/UnauthorizedException.java
+- src/main/resources/application.properties
+
+Regras obrigatorias de seguranca
+- Stateless: SessionCreationPolicy.STATELESS.
+- Desabilitar formLogin e httpBasic.
+- Liberar apenas:
+  - /auth/login
+  - /auth/validate
+  - /error
+  - /actuator/health
+  - /actuator/health/**
+- Todas as demais rotas autenticadas.
+- Adicionar JwtAuthenticationFilter antes de UsernamePasswordAuthenticationFilter.
+- Limpar SecurityContext no fim de cada request.
+
+Configuracoes obrigatorias (application.properties + env)
+- server.servlet.context-path=/api
+- app.security.cors.allowed-origins=${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+- sso.base-url=${SSO_BASE_URL:https://sso.exemplo.com}
+- sso.login-endpoint=${SSO_LOGIN_ENDPOINT:/auth/login}
+- sso.system-name=${SSO_SYSTEM_NAME:SISTEMA_EXEMPLO}
+- sso.timeout-seconds=${SSO_TIMEOUT_SECONDS:8}
+- sso.max-retries=${SSO_MAX_RETRIES:0}
+- sso.retry-backoff-ms=${SSO_RETRY_BACKOFF_MS:400}
+
+- jwt.token.issuer=${JWT_TOKEN_ISSUER:https://api.exemplo.com}
+- jwt.token.signing-key=${JWT_TOKEN_SIGNING_KEY}
+- jwt.token.expiration-hours=${JWT_TOKEN_EXPIRATION_HOURS:8}
+
+Regras obrigatorias de integracao com SSO
+- Criar servico dedicado para chamada HTTP ao SSO via WebClient.
+- Implementar timeout configuravel.
+- Implementar retry configuravel com backoff.
+- Tratar e mapear falhas de:
+  - DNS (UnknownHost)
+  - timeout
+  - SSL/TLS
+  - conexao recusada
+- Fallback de endpoint:
+  - Se configurado /auth/login e retornar 404, tentar /login.
+  - Se configurado /login e retornar 404, tentar /auth/login.
+- Parser de resposta do SSO deve aceitar:
+  - JWT bruto no body (ex.: comeca com "eyJ").
+  - JSON com "app-token-512".
+  - JSON com "app-token".
+  - JSON com "token".
+  - Se success=false ou code invalido, falhar autenticacao.
+
+Estrutura minima esperada (frontend)
+- front/src/services/authService.js
+- front/src/services/axiosInterceptor.js
+- front/src/context/AuthContext.jsx
+- front/src/hooks/useAuth.js
+- front/src/components/auth/LoginPage.jsx
+- front/src/components/auth/LoginPage.css
+- front/src/AppWithAuth.jsx
+
+Regras obrigatorias do frontend
+- authService:
+  - login() chama /api/auth/login.
+  - validateToken() chama /api/auth/validate.
+  - getUserInfo() chama /api/auth/user.
+  - logout() remove sessao local.
+- Persistencia:
+  - localStorage auth_token
+  - localStorage user_info
+- Contexto Auth:
+  - user
+  - isAuthenticated
+  - login
+  - logout
+- Interceptor Axios:
+  - anexa Authorization Bearer automaticamente.
+  - em 401, limpa sessao e redireciona para login.
+- Guard de rota/app:
+  - autenticado => app
+  - nao autenticado => login
+
+Qualidade e observabilidade
+- Nao logar senha.
+- Logar URL de SSO chamada (sem credenciais), status HTTP, e causa raiz de falhas.
+- Mensagens de erro em portugues, claras para suporte.
+- Codigo modular, nomes claros, comentarios curtos so quando necessario.
+- Sem hardcode de segredo em codigo-fonte.
+
+Testes obrigatorios
+Backend (minimo):
+- teste de login com mock de SSO (sucesso).
+- teste de login com resposta invalida do SSO.
+- teste de validacao de token.
+- teste de rota protegida sem token => 401.
+
+Frontend (minimo):
+- teste de fluxo de login basico (form -> authService -> estado autenticado).
+- teste de comportamento em 401 (limpa sessao).
+
+Checklist de paridade funcional (obrigatorio no final)
+- [ ] Login via SSO funciona com usuario valido.
+- [ ] Falha de credencial retorna erro controlado.
+- [ ] Rotas privadas bloqueadas sem Bearer token.
+- [ ] /auth/validate retorna valid=false para token invalido.
+- [ ] Token e usuario persistem no localStorage.
+- [ ] Interceptor anexa Bearer automaticamente.
+- [ ] Expiracao/invalidez de token derruba sessao e volta para login.
+- [ ] Build backend passou.
+- [ ] Build frontend passou.
+- [ ] Testes backend passaram.
+- [ ] Testes frontend passaram.
+
+Evidencias obrigatorias no output final
+- Lista de arquivos criados/alterados.
+- Diff resumido por arquivo (o que mudou e por que).
+- Comandos executados.
+- Resultado de build e testes.
+- Tabela "Paridade" com colunas: requisito | status | evidencia.
+- Secao "Pendencias" (se houver), com acao recomendada.
+
+Criterio de aceite
+- So considere concluido quando todos os itens criticos de seguranca, autenticacao e testes estiverem verdes.
+- Se algo nao puder ser implementado por limitacao do projeto, explique objetivamente e proponha alternativa equivalente mantendo o comportamento funcional.

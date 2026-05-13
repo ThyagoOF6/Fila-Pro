@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilaPro - Meu Painel</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            color: var(--primary);
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .usuario-info {
+            color: var(--dark);
+            font-weight: 600;
+            padding: 8px 12px;
+            background: var(--light);
+            border-radius: 6px;
+        }
+
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.5em;
+        }
+
+        .posicao-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .posicao-numero {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .posicao-status {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-badge.aguardando {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.em-uso {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.fora {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            display: block;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: var(--success);
+            border: 1px solid var(--success);
+            display: block;
+        }
+
+        .historico-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .historico-table th,
+        .historico-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .historico-table th {
+            background: var(--light);
+            font-weight: 600;
+        }
+
+        .historico-table tr:hover {
+            background: var(--light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .posicao-numero {
+                font-size: 2em;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .historico-table {
+                font-size: 0.9em;
+            }
+
+            .historico-table th,
+            .historico-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1>🎯 FilaPro</h1>
+                <p>Seu Painel de Controle</p>
+            </div>
+            <div class="header-actions">
+                <span class="usuario-info" id="usuario-logado"></span>
+                <button class="btn-logout" onclick="realizarLogout()">Sair</button>
+            </div>
+        </div>
+
+        <!-- ALERTA -->
+        <div id="alert" class="alert"></div>
+
+        <!-- POSIÇÃO NA FILA -->
+        <div class="card">
+            <h2>📍 Sua Posição na Fila</h2>
+            <div id="fila-status" class="posicao-display">
+                <p>Carregando...</p>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="entrarNaFila()">➕ Entrar na Fila</button>
+                <button class="btn btn-danger" onclick="sairDaFila()">❌ Sair da Fila</button>
+                <button class="btn btn-success" onclick="atualizarPosicao()">🔄 Atualizar</button>
+            </div>
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="card">
+            <h2>📋 Seu Histórico de Uso</h2>
+
+            <div id="historico-container">
+                <div class="empty-state">
+                    <p>Carregando histórico...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const API_URL = window.API_URL || '/api';
+        const CHANGE_REQUEST_URL = 'https://vivoit.service-now.com/now/nav/ui/classic/params/target/change_request.do%3Fsys_id%3D-1%26sysparm_query%3Dchg_model%3D007c4001c343101035ae3f52c1d3aeb2%5Etype%3Dnormal%5EEQ%26sysparm_use_polaris%3Dtrue';
+        const REDIRECT_SESSION_KEY = 'filapro_redirected_fila_id';
+
+        function obterUsuario() {
+            const usuario = localStorage.getItem('usuario');
+            return usuario ? JSON.parse(usuario) : null;
+        }
+
+        function realizarLogout() {
+            if (!confirm('Tem certeza que deseja sair?')) return;
+
+            fetch(`${API_URL}/users/logout`, {
+                method: 'POST',
+                credentials: 'include'
+            }).then(() => {
+                localStorage.removeItem('usuario');
+                window.location.href = 'user_login.html';
+            });
+        }
+
+        function criarHeadersAutenticados() {
+            return {
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function mostraAlerta(mensagem, tipo = 'success') {
+            const el = document.getElementById('alert');
+            el.textContent = mensagem;
+            el.className = `alert ${tipo}`;
+            setTimeout(() => {
+                el.className = 'alert';
+            }, 5000);
+        }
+
+        function redirecionarQuandoForSuaVez(dadosFila) {
+            if (!dadosFila?.na_fila || dadosFila?.status !== 'em_uso') {
+                sessionStorage.removeItem(REDIRECT_SESSION_KEY);
+                return;
+            }
+
+            const filaIdAtual = String(dadosFila.fila_id || '');
+            const filaIdRedirecionado = sessionStorage.getItem(REDIRECT_SESSION_KEY);
+
+            if (filaIdAtual && filaIdRedirecionado === filaIdAtual) {
+                return;
+            }
+
+            if (filaIdAtual) {
+                sessionStorage.setItem(REDIRECT_SESSION_KEY, filaIdAtual);
+            }
+
+            mostraAlerta('✅ Sua vez chegou! Redirecionando para abertura do chamado...', 'success');
+            setTimeout(() => {
+                window.location.href = CHANGE_REQUEST_URL;
+            }, 1200);
+        }
+
+        async function atualizarPosicao() {
+            try {
+                const res = await fetch(`${API_URL}/users/posicao-fila`, {
+                    headers: criarHeadersAutenticados(),
+                    credentials: 'include'
+                });
+
+                const dados = await res.json();
+                const container = document.getElementById('fila-status');
+
+                if (dados.na_fila) {
+                    container.innerHTML = `
+                        <span class="status-badge aguardando">${dados.status === 'em_uso' ? '🎯 Sua Vez' : '⏳ Aguardando'}</span>
+                        <div class="posicao-numero">#${dados.posicao}</div>
+                        <div class="posicao-status">${dados.status === 'em_uso' ? 'Sua vez chegou! Preparando redirecionamento...' : `Você está na posição ${dados.posicao}`}</div>
+                    `;
+
+                    redirecionarQuandoForSuaVez(dados);
+                } else {
+                    container.innerHTML = `
+                        <span class="status-badge fora">❌ Fora da Fila</span>
+                        <div class="posicao-status">Você não está na fila no momento</div>
+                    `;
+                }
+            } catch (err) {
+                console.error(err);
+                mostraAlerta('❌ Erro ao atualizar posição', 'error');
+            }
+        }
+
+        async function entrarNaFila() {
+            try {
+                const res = await fetch(`${API_URL}/users/entrar-fila`, {
+                    method: 'POST',
+                    headers: criarHeadersAutenticados(),
+                    credentials: 'include'
+                });
+
+                const dados = await res.json();
+
+                if (res.ok) {
+                    mostraAlerta(`✅ ${dados.mensagem}`, 'success');
+                    atualizarPosicao();
+                } else {
+                    mostraAlerta(`❌ ${dados.erro}`, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                mostraAlerta('❌ Erro ao entrar na fila', 'error');
+            }
+        }
+
+        async function sairDaFila() {
+            if (!confirm('Tem certeza que deseja sair da fila?')) return;
+
+            try {
+                const res = await fetch(`${API_URL}/users/sair-fila`, {
+                    method: 'POST',
+                    headers: criarHeadersAutenticados(),
+                    credentials: 'include'
+                });
+
+                const dados = await res.json();
+
+                if (res.ok) {
+                    mostraAlerta(`✅ ${dados.mensagem}`, 'success');
+                    atualizarPosicao();
+                } else {
+                    mostraAlerta(`❌ ${dados.erro || 'Erro ao sair da fila'}`, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                mostraAlerta('❌ Erro ao sair da fila', 'error');
+            }
+        }
+
+        async function atualizarHistorico() {
+            try {
+                const res = await fetch(`${API_URL}/users/historico`, {
+                    headers: criarHeadersAutenticados(),
+                    credentials: 'include'
+                });
+
+                const dados = await res.json();
+                const container = document.getElementById('historico-container');
+
+                if (!dados.historico || dados.historico.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p>📭 Você ainda não usou o sistema</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = `
+                    <table class="historico-table">
+                        <thead>
+                            <tr>
+                                <th>Data de Início</th>
+                                <th>Data de Fim</th>
+                                <th>Duração</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                dados.historico.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${new Date(item.inicio).toLocaleString('pt-BR')}</td>
+                            <td>${item.fim ? new Date(item.fim).toLocaleString('pt-BR') : '-'}</td>
+                            <td>${item.duracao_minutos ? item.duracao_minutos + ' min' : '-'}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 15px; color: #6b7280; font-size: 0.9em;">
+                        <strong>Total de usos:</strong> ${dados.total_usos}
+                    </p>
+                `;
+
+                container.innerHTML = html;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('historico-container').innerHTML = `
+                    <div class="empty-state">
+                        <p>❌ Erro ao carregar histórico</p>
+                    </div>
+                `;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const sessao = await fetch(`${API_URL}/users/me`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!sessao.ok) {
+                    localStorage.removeItem('usuario');
+                    window.location.href = 'user_login.html';
+                    return;
+                }
+            } catch {
+                localStorage.removeItem('usuario');
+                window.location.href = 'user_login.html';
+                return;
+            }
+
+            // Mostrar usuário
+            const usuario = obterUsuario();
+            if (usuario) {
+                document.getElementById('usuario-logado').textContent = `👤 ${usuario.username}`;
+            }
+
+            // Carregar dados
+            atualizarPosicao();
+            atualizarHistorico();
+
+            // Atualizar a cada 30s
+            setInterval(atualizarPosicao, 30000);
+        });
+    </script>
+</body>
+</html>

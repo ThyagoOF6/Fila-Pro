@@ -1,0 +1,33 @@
+FILA PRO - COMECE AQUI
+
+Opcao rapida (Windows):
+   iniciar-tudo.bat
+
+Opcao manual:
+
+1) Leia o guia rapido:
+   QUICKSTART.md
+
+2) Configure o backend:
+   - Copie backend/.env.example para backend/.env
+   - Ajuste SQLITE_DB_PATH (opcional) e SSO_*
+   - Execute: python init_db.py
+
+3) Suba o backend:
+   cd backend
+   python app.py
+
+4) Suba o frontend:
+   cd frontend
+   python -m http.server 8000
+
+5) Acesse:
+   - Frontend: http://127.0.0.1:8000
+   - Health API: http://127.0.0.1:5000/api/health
+
+6) Valide o sistema:
+   pwsh -File .\scripts\testes\test-e2e.ps1
+
+Documentacao detalhada:
+- docs/operacao/GUIA_FUNCIONAMENTO_APLICATIVO.md
+- docs/operacao/CHECKLIST_GO_LIVE.md

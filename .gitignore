@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment files — nunca versionar .env com valores reais
+backend/.env
+backend/.env.local
+backend/.env.development
+backend/.env.production
+backend/.env.staging
+# Manter somente arquivos .example (são templates sem segredos)
+
+# Runtime and debug artifacts
+*.log
+backend/response.html
+backend/job_output.txt
+dados/*.db
+*.db
+*.db-shm
+*.db-wal
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/

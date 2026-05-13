@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilaPro - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070c14;
+            --bg2: #0c1220;
+            --bg3: #111827;
+            --bg4: #162032;
+            --border: #1e2d42;
+            --text: #e2eaf6;
+            --text2: #6b82a0;
+            --blue: #3b82f6;
+            --blue2: #1d4ed8;
+            --cyan: #06b6d4;
+            --red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.24), transparent 45%),
+                radial-gradient(circle at 80% 0%, rgba(6, 182, 212, 0.2), transparent 38%),
+                linear-gradient(145deg, #050a12, #0d1728 55%, #0a1321);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+        }
+
+        .login-visual {
+            position: relative;
+            overflow: hidden;
+            padding: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            background: linear-gradient(160deg, #0b1730, #111f39 55%, #1a2a45);
+            border-right: 1px solid rgba(148, 168, 192, 0.18);
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(4px);
+            opacity: 0.6;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        .shape.one {
+            width: 260px;
+            height: 260px;
+            top: -40px;
+            left: -40px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.62), rgba(29, 78, 216, 0.08));
+        }
+
+        .shape.two {
+            width: 190px;
+            height: 190px;
+            top: 36%;
+            right: -35px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.52), rgba(6, 182, 212, 0.06));
+            animation-delay: 1.2s;
+        }
+
+        .shape.three {
+            width: 160px;
+            height: 160px;
+            bottom: -22px;
+            left: 30%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.45), rgba(16, 185, 129, 0.06));
+            animation-delay: 2.1s;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+            max-width: 460px;
+            text-align: left;
+        }
+
+        .visual-kicker {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.84rem;
+            letter-spacing: 0.14em;
+            color: #94a8c0;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .visual-content h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(2.35rem, 3.4vw, 3.3rem);
+            margin-bottom: 14px;
+            line-height: 1.12;
+        }
+
+        .visual-content p {
+            color: #c9d7ea;
+            font-size: 1.14rem;
+            line-height: 1.6;
+        }
+
+        .security-card {
+            margin-top: 28px;
+            background: linear-gradient(145deg, rgba(15, 30, 54, 0.9), rgba(10, 24, 44, 0.68));
+            border: 1px solid rgba(59, 130, 246, 0.34);
+            border-radius: 18px;
+            padding: 18px;
+            display: grid;
+            gap: 9px;
+            box-shadow: 0 20px 35px rgba(3, 10, 25, 0.35);
+        }
+
+        .security-card strong {
+            font-family: 'Sora', sans-serif;
+            color: #d6e4f7;
+        }
+
+        .security-card span {
+            color: #a8c0dc;
+            font-size: 0.93rem;
+        }
+
+        .login-form-wrap {
+            display: grid;
+            place-items: center;
+            padding: 34px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(84, 117, 153, 0.32);
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: 0 24px 42px rgba(2, 8, 20, 0.48);
+            backdrop-filter: blur(8px);
+        }
+
+        .login-header {
+            margin-bottom: 26px;
+        }
+
+        .login-header h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.8rem;
+            color: #dce9fb;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: var(--text2);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #b8cbdf;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 1px solid #334d6f;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            transition: all 0.3s;
+            background: rgba(8, 17, 32, 0.7);
+            color: var(--text);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #1e40af, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(24, 82, 193, 0.34);
+        }
+
+        .btn-login:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.error {
+            background: rgba(88, 18, 20, 0.44);
+            color: #fca5a5;
+            border: 1px solid #dc2626;
+            display: block;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #10b981;
+            border: 1px solid #10b981;
+            display: block;
+        }
+
+        .alert.info {
+            background: #dbeafe;
+            color: #0284c7;
+            border: 1px solid #0284c7;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .spinner {
+            border: 3px solid var(--light);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 16px;
+            color: #91a9c6;
+            font-size: 0.74rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .login-footer a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .default-credentials {
+            background: rgba(11, 26, 45, 0.68);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.85em;
+            border-left: 4px solid var(--cyan);
+            color: #a8c0dc;
+        }
+
+        .default-credentials strong {
+            display: block;
+            color: #e3edf9;
+            margin-bottom: 5px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        @media (max-width: 968px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+
+            .login-visual {
+                display: none;
+            }
+
+            .login-form-wrap {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 24px;
+            }
+
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <aside class="login-visual" aria-hidden="true">
+            <div class="shape one"></div>
+            <div class="shape two"></div>
+            <div class="shape three"></div>
+            <div class="visual-content">
+                <div class="visual-kicker">FilaPro Security Layer</div>
+                <h1>Gerencie a fila com contexto técnico em tempo real.</h1>
+                <p>Ambiente de operação com autenticação SSO/JWT, stream de notificações e observabilidade para equipes que precisam de produtividade e controle.</p>
+            </div>
+        </aside>
+
+        <section class="login-form-wrap">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>Entrar no FilaPro</h1>
+                    <p>Access Gateway</p>
+                </div>
+
+                <div id="alert" class="alert"></div>
+
+                <form id="form-login" onsubmit="realizarLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Usuário</label>
+                        <input type="text" id="username" placeholder="admin" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Senha</label>
+                        <input type="password" id="password" placeholder="••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btn-submit">Entrar</button>
+                </form>
+
+                <div class="login-footer">
+                    <p><a href="https://www.kyros.com.br/" target="_blank" rel="noopener noreferrer">Kyros Tecnologia</a> • © 2026 Todos os direitos reservados</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="config.js?v=20260511b"></script>
+    <script src="authService.js?v=20260511b"></script>
+    <script>
+        // ==================== UTILITÁRIOS ====================
+
+        function mostraAlerta(mensagem, tipo = 'error') {
+            const el = document.getElementById('alert');
+            el.textContent = mensagem;
+            el.className = `alert ${tipo}`;
+        }
+
+        function limpaAlerta() {
+            const el = document.getElementById('alert');
+            el.textContent = '';
+            el.className = 'alert';
+        }
+
+        // ==================== LOGIN ====================
+
+        async function realizarLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('btn-submit');
+
+            // Validações básicas
+            if (!username || !password) {
+                mostraAlerta('❌ Usuário e senha são obrigatórios', 'error');
+                return;
+            }
+
+            // Desabilitar botão
+            btn.disabled = true;
+            btn.textContent = 'Entrando...';
+            limpaAlerta();
+
+            try {
+                // Usar authService para fazer login
+                await authService.login(username, password);
+
+                mostraAlerta('✅ Login realizado! Redirecionando...', 'success');
+
+                // Redirecionar após 1s
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                const mensagem = error.message || 'Erro desconhecido ao fazer login';
+                mostraAlerta(`❌ ${mensagem}`, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        }
+
+        // ==================== VERIFICAÇÃO DE AUTENTICAÇÃO ====================
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Se já está autenticado, redirecionar para dashboard
+            if (authService.isAuthenticated()) {
+                console.log('[Login] Usuário já autenticado, redirecionando...');
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>
